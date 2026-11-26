@@ -1,18 +1,29 @@
-import {llamada} from "./funciones.js";
+import { llamada } from "./funciones.js";
 
-const [_, __, mensaje, proveedor] = process.argv
-if (mensaje === undefined || !mensaje.includes("--mensaje=")) {
-    console.log('Indica tu consulta');
-}else{
-    const [_, texto] = mensaje.split("--mensaje=");
-    let respuesta = "";
+function obtenerArgumento(nombre) {
+    const argumento = process.argv.find((valor) =>
+        valor.startsWith(`--${nombre}=`)
+    );
 
-if (proveedor && proveedor.includes("--proveedor=")) {
-    const [_, proveedor_ia] = proveedor.split("--proveedor=");
-    respuesta = await llamada(texto, proveedor_ia);
-}else{
-    console.log(texto);
-    respuesta = await llamada(texto);
+    return argumento?.slice(nombre.length + 3);
 }
-console.log("RESPUESTA DE LA IA: ", respuesta);
+
+const texto = obtenerArgumento("mensaje")?.trim();
+
+if (!texto) {
+    console.log("Indica tu consulta");
+} else {
+    const proveedor = obtenerArgumento("proveedor");
+
+    if (!proveedor) {
+        console.log(texto);
+    }
+
+    try {
+        const respuesta = await llamada(texto, proveedor);
+        console.log("RESPUESTA DE LA IA: ", respuesta);
+    } catch (error) {
+        console.error("Error al consultar la IA:", error.message);
+        process.exitCode = 1;
+    }
 }
